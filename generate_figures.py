@@ -19,7 +19,7 @@ plt.rcParams['axes.labelweight'] = 'bold'
 plt.rcParams['figure.titlesize'] = 15
 
 # Load dataset
-df = pd.read_csv('dataset.csv')
+df = pd.read_csv('dataset/original/dataset.csv')
 
 # Warna konsisten: Tidak (Biru Navy/Abu-abu), Ya (Oranye/Kuning Emas)
 palette_kip = {'Tidak': '#2563eb', 'Ya': '#f97316'}

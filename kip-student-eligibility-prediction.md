@@ -58,13 +58,13 @@
   "mlProblemContext": "Screening junior high school applicants for Kartu Indonesia Pintar (KIP) scholarships requires balancing household income, family size, commuting constraints, and prior aid records. This project automates eligibility classification across 500 student records while diagnosing severe class-imbalance effects under probabilistic modeling.",
   "mlDatasetOverview": {
     "profileBadge": "500 Student Records",
-    "source": "SMP Sepuluh November 02 Semarang student roster (dataset.csv)",
+    "source": "SMP Sepuluh November 02 Semarang student roster (dataset/original/dataset.csv)",
     "modality": "Tabular",
     "scale": "500 rows, 7 raw attributes (0 missing values)",
     "inputShape": "500 x 10 Encoded Features",
     "dataFormat": "CSV",
     "description": "Private school socioeconomic dataset containing parental income, KPS status, transportation mode, sibling count, school distance, BSM recommendation, and KIP recipient labels (408 Tidak, 92 Ya).",
-    "provenanceNote": "Derived from school administrative records (daftar_pd-SMP SEPULUH NOPEMBER 2) and bundled as dataset.csv under MIT License."
+    "provenanceNote": "Derived from school administrative records (daftar_pd-SMP SEPULUH NOPEMBER 2) and bundled at dataset/original/dataset.csv under MIT License."
   },
   "mlFeaturesAndDataCharacteristics": {
     "spaceBadge": "10D Mixed Feature Space",
@@ -124,7 +124,7 @@
     {
       "step": "01",
       "title": "Dataset Ingestion & Target Isolation",
-      "description": "Loaded 500 clean records from dataset.csv and separated the six raw socioeconomic predictors from the binary penerima_kip target column.",
+      "description": "Loaded 500 clean records from dataset/original/dataset.csv and separated the six raw socioeconomic predictors from the binary penerima_kip target column.",
       "badge": "CSV Load"
     },
     {
@@ -142,11 +142,11 @@
     {
       "step": "04",
       "title": "Serving Schema Alignment",
-      "description": "Concatenated live Streamlit sidebar or uploaded CSV records onto dataset.csv prior to pd.get_dummies, slicing df[:1] to guarantee all 10 feature columns.",
+      "description": "Concatenated live Streamlit sidebar or uploaded CSV records onto streamlit/dataset.csv prior to pd.get_dummies, slicing df[:1] to guarantee all 10 feature columns.",
       "badge": "Schema Lock"
     }
   ],
-  "mlDataPreparationNote": "Training in Model Klasifikasi KIP.ipynb fit on all 500 records without a holdout split; inference concatenates dataset.csv exclusively to preserve identical dummy-column ordering.",
+  "mlDataPreparationNote": "Training in Model Klasifikasi KIP.ipynb fit on all 500 records from dataset/original/dataset.csv without a holdout split; inference concatenates streamlit/dataset.csv exclusively to preserve identical dummy-column ordering.",
   "mlModelArchitectureAndTraining": {
     "algorithmName": "Gaussian Naive Bayes (GaussianNB)",
     "architectureSummary": "Single-stage probabilistic generative classifier modeling per-class feature likelihoods as independent Gaussian distributions multiplied by empirical class priors [0.816, 0.184].",
@@ -323,11 +323,11 @@
       "format": "PKL"
     },
     {
-      "name": "dataset.csv",
+      "name": "dataset/original/dataset.csv",
       "format": "CSV"
     },
     {
-      "name": "1.csv",
+      "name": "dataset/original/1.csv",
       "format": "CSV"
     }
   ],

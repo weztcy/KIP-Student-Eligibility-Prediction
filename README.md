@@ -28,12 +28,12 @@ Determining whether junior high school students qualify for KIP financial aid re
 
 ## Data & Input Sources
 
-The modeling pipeline relies on a local tabular dataset (`dataset.csv`) derived from student records of SMP Sepuluh November 02 Semarang (alongside the raw Excel roster `daftar_pd-SMP SEPULUH NOPEMBER 2-2022-08-04 14_00_58.xlsx` and a single-row sample inference CSV `1.csv`). The cleaned modeling dataset contains 500 complete student records with zero missing values across six input features and one binary target column.
+The modeling pipeline relies on a local tabular dataset (`dataset/original/dataset.csv`) derived from student records of SMP Sepuluh November 02 Semarang (alongside the raw Excel roster `dataset/original/daftar_pd-SMP SEPULUH NOPEMBER 2-2022-08-04 14_00_58.xlsx` and a single-row sample inference CSV `dataset/original/1.csv`). The cleaned modeling dataset contains 500 complete student records with zero missing values across six input features and one binary target column.
 
 | Attribute | Description |
 | --- | --- |
-| Dataset / Input Source | `dataset.csv` (SMP Sepuluh November 02 Semarang student records) and `1.csv` (sample inference row) |
-| Source | Local repository paths (`dataset.csv`, `1.csv`, `streamlit/dataset.csv`, `streamlit/1.csv`) |
+| Dataset / Input Source | `dataset/original/dataset.csv` (SMP Sepuluh November 02 Semarang student records) and `dataset/original/1.csv` (sample inference row) |
+| Source | Local repository paths (`dataset/original/dataset.csv`, `dataset/original/1.csv`, `streamlit/dataset.csv`, `streamlit/1.csv`) |
 | Format | Tabular CSV (with raw roster source in `.xlsx`) |
 | Samples / Records | 500 student records (`408` Non-Recipient / `Tidak`, `92` Recipient / `Ya`) |
 | Features / Input Shape | 6 raw features (`penghasilan`, `peserta_kps`, `alat_transportasi`, `jumlah_saudara_kandung`, `jarak_rumah_ke_sekolah`, `rekomendasi_bsm`) expanded to 10 one-hot encoded features |
@@ -51,9 +51,9 @@ Because the Gaussian Naive Bayes estimator requires numeric inputs while student
 | `penghasilan`, `jumlah_saudara_kandung`, `jarak_rumah_ke_sekolah` | Direct numeric passthrough | Integer (`Rp 800,000–4,000,000`, `1–3` siblings, `1–5` distance scale) | 3 numeric columns |
 | `penerima_kip` | Binary label mapping (training & evaluation only) | Categorical (`Tidak`, `Ya`) | Integer binary target (`0`, `1`) |
 
-1. Load `dataset.csv` and isolate the six predictor columns from the `penerima_kip` target variable.
+1. Load `dataset/original/dataset.csv` and isolate the six predictor columns from the `penerima_kip` target variable.
 2. Apply `pd.get_dummies` across `peserta_kps`, `alat_transportasi`, and `rekomendasi_bsm` with explicit prefixes to expand the feature space from 6 raw columns to 10 binary/numeric features.
-3. During Streamlit inference, concatenate the user input (slider/selectbox values or uploaded CSV) on top of the reference `dataset.csv` feature frame before applying `pd.get_dummies`, then slice `df[:1]` so all 10 expected dummy columns remain aligned regardless of single-row category values.
+3. During Streamlit inference, concatenate the user input (slider/selectbox values or uploaded CSV) on top of the reference `streamlit/dataset.csv` feature frame before applying `pd.get_dummies`, then slice `df[:1]` so all 10 expected dummy columns remain aligned regardless of single-row category values.
 
 ## Tech Stack
 
@@ -96,12 +96,12 @@ The core estimator is Scikit-learn's `GaussianNB` (Gaussian Naive Bayes), serial
 
 ## ML Workflow
 
-1. **Data Loading & Exploration**: Ingest the 500-record tabular dataset from [dataset.csv](dataset.csv) and inspect feature distributions and class balance.
+1. **Data Loading & Exploration**: Ingest the 500-record tabular dataset from [dataset/original/dataset.csv](dataset/original/dataset.csv) and inspect feature distributions and class balance.
 2. **Categorical Encoding & Target Mapping**: One-hot encode `peserta_kps`, `alat_transportasi`, and `rekomendasi_bsm` and map `penerima_kip` (`Tidak` -> `0`, `Ya` -> `1`) inside [Model Klasifikasi KIP.ipynb](Model%20Klasifikasi%20KIP.ipynb).
 3. **Model Training**: Fit `GaussianNB()` on the full 500-sample encoded feature matrix `x` and target vector `y`.
 4. **Artifact Serialization**: Persist the fitted classifier to [modelNBC_kip.pkl](modelNBC_kip.pkl) using `pickle.dump` (and mirror it inside `streamlit/modelNBC_kip.pkl`).
 5. **Diagnostic Evaluation & Visualization**: Run [generate_figures.py](generate_figures.py) to generate 10 EDA and model evaluation plots in `figures/`, computing confusion matrices, ROC-AUC, PR-AUC, and Youden's Index optimal probability threshold.
-6. **Interactive Web Inference**: Serve real-time predictions and class probabilities through [streamlit/kip_webapp.py](streamlit/kip_webapp.py) using sidebar controls or uploaded CSV files such as [1.csv](1.csv).
+6. **Interactive Web Inference**: Serve real-time predictions and class probabilities through [streamlit/kip_webapp.py](streamlit/kip_webapp.py) using sidebar controls or uploaded CSV files such as [dataset/original/1.csv](dataset/original/1.csv).
 
 ## ML Pipeline Architecture
 
@@ -109,12 +109,12 @@ The repository implements an end-to-end local pipeline spanning offline model tr
 
 ```mermaid
 flowchart LR
-    A["dataset.csv (500 Records, 7 Columns)"] --> B["One-Hot Encoding & Target Mapping (Model Klasifikasi KIP.ipynb)"]
+    A["dataset/original/dataset.csv (500 Records, 7 Columns)"] --> B["One-Hot Encoding & Target Mapping (Model Klasifikasi KIP.ipynb)"]
     B --> C["GaussianNB Training (10 Features)"]
     C --> D["Serialized Artifact (modelNBC_kip.pkl)"]
     D --> E["Diagnostic Evaluation (generate_figures.py)"]
     E --> F["EDA & Evaluation Plots (figures/)"]
-    G["Streamlit Sidebar / CSV Upload (1.csv)"] --> H["Schema Alignment with dataset.csv (kip_webapp.py)"]
+    G["Streamlit Sidebar / CSV Upload (1.csv)"] --> H["Schema Alignment with streamlit/dataset.csv (kip_webapp.py)"]
     H --> I["Model Inference (predict & predict_proba)"]
     D --> I
     I --> J["Eligibility Class & Probability Output"]
@@ -129,7 +129,7 @@ In [Model Klasifikasi KIP.ipynb](Model%20Klasifikasi%20KIP.ipynb), the `Gaussian
 | Estimator | `sklearn.naive_bayes.GaussianNB` | Closed-form Gaussian Naive Bayes classifier |
 | `priors` | `None` | Uses empirical dataset priors (`[0.816, 0.184]`) |
 | `var_smoothing` | `1e-09` | Variance stability floor added to feature variances |
-| Training Split Strategy | Full-dataset fit (500 / 500 samples) | Trained on all records in `dataset.csv` without holdout split |
+| Training Split Strategy | Full-dataset fit (500 / 500 samples) | Trained on all records in `dataset/original/dataset.csv` without holdout split |
 | Input Feature Count | `10` | 3 continuous/discrete features + 7 one-hot columns |
 | Serialization | `pickle.dump` | Exports trained estimator to `modelNBC_kip.pkl` |
 
@@ -144,13 +144,13 @@ pickle.dump(model, open('modelNBC_kip.pkl', 'wb'))
 
 ## Model Artifacts & Checkpoints
 
-All trained model binaries and companion inference data files are stored directly in the repository root and mirrored in `streamlit/` for standalone app execution.
+All trained model binaries are stored in the repository root and mirrored in `streamlit/` alongside local inference CSV copies, while raw and canonical data files are organized under `dataset/original/`.
 
 | Artifact Name | Format | Purpose | Location |
 | --- | --- | --- | --- |
 | `modelNBC_kip.pkl` | Pickle (`.pkl`) | Serialized `GaussianNB` classifier trained on 500 student records | [modelNBC_kip.pkl](modelNBC_kip.pkl) / [streamlit/modelNBC_kip.pkl](streamlit/modelNBC_kip.pkl) |
-| `dataset.csv` | CSV (`.csv`) | Reference dataset used for training, evaluation, and dummy-column alignment | [dataset.csv](dataset.csv) / [streamlit/dataset.csv](streamlit/dataset.csv) |
-| `1.csv` | CSV (`.csv`) | Sample single-student input record for CSV upload inference testing | [1.csv](1.csv) / [streamlit/1.csv](streamlit/1.csv) |
+| `dataset.csv` | CSV (`.csv`) | Reference dataset used for training, evaluation, and dummy-column alignment | [dataset/original/dataset.csv](dataset/original/dataset.csv) / [streamlit/dataset.csv](streamlit/dataset.csv) |
+| `1.csv` | CSV (`.csv`) | Sample single-student input record for CSV upload inference testing | [dataset/original/1.csv](dataset/original/1.csv) / [streamlit/1.csv](streamlit/1.csv) |
 
 ## Model Evaluation & Results
 
@@ -271,9 +271,9 @@ The trained classifier is served locally through [streamlit/kip_webapp.py](strea
 
 ## Reproducibility & Execution
 
-Because `GaussianNB` computes deterministic closed-form parameter estimates (class priors, feature means, and variances) without stochastic initialization or random train/test splitting, re-running training on `dataset.csv` yields deterministic model parameters given matching Scikit-learn and Pandas versions.
+Because `GaussianNB` computes deterministic closed-form parameter estimates (class priors, feature means, and variances) without stochastic initialization or random train/test splitting, re-running training on `dataset/original/dataset.csv` yields deterministic model parameters given matching Scikit-learn and Pandas versions.
 
-1. Open [Model Klasifikasi KIP.ipynb](Model%20Klasifikasi%20KIP.ipynb) in Jupyter and run all 17 cells sequentially from the repository root to rebuild `modelNBC_kip.pkl` from `dataset.csv`.
+1. Open [Model Klasifikasi KIP.ipynb](Model%20Klasifikasi%20KIP.ipynb) in Jupyter and run all 17 cells sequentially from the repository root to rebuild `modelNBC_kip.pkl` from `dataset/original/dataset.csv`.
 2. Copy the updated `modelNBC_kip.pkl` into `streamlit/` if refreshing the serving binary.
 3. Execute `python generate_figures.py` from the repository root to reproduce all 10 confusion matrix, ROC/PR, correlation, and EDA plots in `figures/`.
 4. **Limitation**: No `requirements.txt` lockfile or train/test split is included in the repository; cross-version `pickle` deserialization warnings may occur if loading `modelNBC_kip.pkl` under a significantly newer Scikit-learn version than the original 2023 build environment.
